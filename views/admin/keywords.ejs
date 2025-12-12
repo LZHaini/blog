@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ykm ^_^-关键字管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 侧边栏样式 */
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 1px solid #34495e;
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-header h2 {
+            color: #ffffff;
+            font-size: 20px;
+        }
+        
+        .nav-list {
+            list-style: none;
+        }
+        
+        .nav-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .nav-item:hover {
+            background-color: #34495e;
+        }
+        
+        .nav-item.active {
+            background-color: #3498db;
+        }
+        
+        .nav-item a {
+            color: #ecf0f1;
+            text-decoration: none;
+            display: block;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        /* 顶部导航栏 */
+        .top-navbar {
+            background-color: #ffffff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .page-title {
+            font-size: 20px;
+            color: #2c3e50;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logout-btn {
+            background-color: #e74c3c;
+            color: #ffffff;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        /* 操作栏 */
+        .action-bar {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .add-btn {
+            background-color: #27ae60;
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        .add-btn:hover {
+            background-color: #229954;
+        }
+        
+        .search-input {
+            padding: 10px 15px;
+            border: 1px solid #dddddd;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 300px;
+            transition: border-color 0.3s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        /* 表格样式 */
+        .data-table {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+            white-space: nowrap;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .edit-btn,
+        .delete-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        .edit-btn {
+            background-color: #3498db;
+            color: #ffffff;
+        }
+        
+        .edit-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .delete-btn {
+            background-color: #e74c3c;
+            color: #ffffff;
+        }
+        
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            gap: 5px;
+        }
+        
+        .page-btn {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            background-color: #ffffff;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        .page-btn:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .page-btn.active {
+            background-color: #3498db;
+            color: #ffffff;
+            border-color: #3498db;
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            color: #2c3e50;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6c757d;
+        }
+        
+        .close-btn:hover {
+            color: #495057;
+        }
+        
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555555;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dddddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .cancel-btn {
+            padding: 10px 20px;
+            border: 1px solid #ddd;
+            background-color: #ffffff;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .cancel-btn:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .save-btn {
+            padding: 10px 20px;
+            border: none;
+            background-color: #27ae60;
+            color: #ffffff;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .save-btn:hover {
+            background-color: #229954;
+        }
+        
+        /* 错误提示 */
+        .error-message {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border-left: 4px solid #c62828;
+        }
+        
+        .success-message {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4caf50;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+            
+            .main-content {
+                margin-left: 200px;
+            }
+            
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+            
+            .search-input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>博客管理后台</h2>
+            </div>
+            
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a href="/admin">仪表盘</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/posts">文章管理</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/categories">分类管理</a>
+                </li>
+                <li class="nav-item active">
+                    <a href="/admin/keywords">关键字管理</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/logs">访问日志</a>
+                </li>
+            </ul>
+        </aside>
+        
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 顶部导航栏 -->
+            <nav class="top-navbar">
+                <div class="page-title">关键字管理</div>
+                <div class="user-info">
+                    <span>欢迎，<%= username %></span>
+                    <a href="/admin/logout"><button class="logout-btn">退出登录</button></a>
+                </div>
+            </nav>
+            
+            <!-- 操作栏 -->
+            <div class="action-bar">
+                <button id="add-keyword-btn" class="add-btn">添加关键字</button>
+                <input type="text" id="search-input" class="search-input" placeholder="搜索关键字...">
+            </div>
+            
+            <!-- 消息提示区域 -->
+            <div id="message-container" style="display: none; margin-bottom: 20px;"></div>
+            
+            <!-- 数据表格 -->
+            <div class="data-table">
+                <div class="table-wrapper">
+                    <table id="keywords-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>关键字名称</th>
+                                <th>创建时间</th>
+                                <th>使用次数</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="keywords-table-body">
+                            <!-- 数据将通过JavaScript动态加载 -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 分页 -->
+                <div id="pagination" class="pagination">
+                    <!-- 分页按钮将通过JavaScript动态加载 -->
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- 添加/编辑关键字模态框 -->
+    <div id="keyword-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">添加关键字</h3>
+                <button id="close-modal-btn" class="close-btn">&times;</button>
+            </div>
+            
+            <div id="error-container" style="display: none;"></div>
+            
+            <form id="keyword-form">
+                <input type="hidden" id="keyword-id">
+                
+                <div class="form-group">
+                    <label for="keyword-name">关键字名称</label>
+                    <input type="text" id="keyword-name" name="name" required>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" id="cancel-form-btn" class="cancel-btn">取消</button>
+                    <button type="submit" class="save-btn">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // API认证信息
+        const apiAuth = JSON.parse('<%- JSON.stringify(apiAuth) %>');
+        
+        // 服务器端渲染的初始关键字数据
+        const initialKeywords = <%- JSON.stringify(keywords || []) %>;
+        
+        // 初始化页码从服务器传递的值
+        const initialPage = <%- JSON.stringify(currentPage || 1) %>;
+        const initialPageSize = <%- JSON.stringify(pageSize || 20) %>;
+        const initialTotal = <%- JSON.stringify(total || 0) %>;
+        
+        // 当前页码
+        let currentPage = initialPage;
+        const pageSize = initialPageSize;
+        
+        // DOM元素
+        const keywordsTableBody = document.getElementById('keywords-table-body');
+        const pagination = document.getElementById('pagination');
+        const keywordModal = document.getElementById('keyword-modal');
+        const keywordForm = document.getElementById('keyword-form');
+        const modalTitle = document.getElementById('modal-title');
+        const addKeywordBtn = document.getElementById('add-keyword-btn');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const cancelFormBtn = document.getElementById('cancel-form-btn');
+        const errorContainer = document.getElementById('error-container');
+        const messageContainer = document.getElementById('message-container');
+        const searchInput = document.getElementById('search-input');
+        
+        // 页面加载时获取关键字列表
+        document.addEventListener('DOMContentLoaded', () => {
+            // 首先渲染服务器端传递的初始数据
+            if (initialKeywords && initialKeywords.length > 0) {
+                renderKeywords(initialKeywords);
+                renderPagination(initialTotal);
+            }
+            
+            // 然后异步加载最新数据，更新页面
+            setTimeout(() => {
+                loadKeywords();
+            }, 100);
+            
+            // 事件监听
+            addKeywordBtn.addEventListener('click', openAddModal);
+            closeModalBtn.addEventListener('click', closeModal);
+            cancelFormBtn.addEventListener('click', closeModal);
+            keywordForm.addEventListener('submit', handleFormSubmit);
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    currentPage = 1;
+                    loadKeywords();
+                }
+            });
+        });
+        
+        // 加载关键字列表
+        async function loadKeywords() {
+            try {
+                const searchTerm = searchInput.value.trim();
+                let url = `/api/keywords?page=${currentPage}&limit=${pageSize}`;
+                
+                if (searchTerm) {
+                    url += `&search=${encodeURIComponent(searchTerm)}`;
+                }
+                
+                const response = await fetch(url, {
+                    headers: {
+                        'X-Timestamp': apiAuth.timestamp,
+                        'X-Key': apiAuth.key
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('加载关键字列表失败');
+                }
+                
+                const responseData = await response.json();
+                const data = responseData.data || {};
+                
+                renderKeywords(data.keywords || data || []);
+                renderPagination(data.total || 0);
+            } catch (error) {
+                console.error('加载关键字失败:', error);
+                showMessage('加载关键字失败: ' + error.message, 'error');
+            }
+        }
+        
+        // 渲染关键字列表
+        function renderKeywords(keywords) {
+            keywordsTableBody.innerHTML = '';
+            
+            if (keywords.length === 0) {
+                const emptyRow = document.createElement('tr');
+                emptyRow.innerHTML = `
+                    <td colspan="5" style="text-align: center; padding: 60px;">
+                        <div style="display: flex; flex-direction: column; align-items: center;">
+                            <div style="font-size: 48px; margin-bottom: 16px;">🔍</div>
+                            <h3 style="margin: 0 0 8px 0; color: #666;">暂无关键字数据</h3>
+                            <p style="margin: 0 0 20px 0; color: #999;">目前系统中还没有任何关键字</p>
+                            <button class="add-btn" onclick="openAddModal()">
+                                + 添加第一个关键字
+                            </button>
+                        </div>
+                    </td>
+                `;
+                keywordsTableBody.appendChild(emptyRow);
+                return;
+            }
+            
+            keywords.forEach(keyword => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${keyword.id}</td>
+                    <td>${keyword.name}</td>
+                    <td>${formatDate(keyword.created_at)}</td>
+                    <td>${keyword.use_count || 0}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="edit-btn" data-id="${keyword.id}">编辑</button>
+                            <button class="delete-btn" data-id="${keyword.id}">删除</button>
+                        </div>
+                    </td>
+                `;
+                keywordsTableBody.appendChild(row);
+            });
+            
+            // 添加编辑和删除按钮的事件监听
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', () => openEditModal(btn.dataset.id));
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => deleteKeyword(btn.dataset.id));
+            });
+        }
+        
+        // 渲染分页
+        function renderPagination(total) {
+            const totalPages = Math.ceil(total / pageSize);
+            pagination.innerHTML = '';
+            
+            // 上一页
+            const prevBtn = document.createElement('button');
+            prevBtn.textContent = '上一页';
+            prevBtn.classList.add('page-btn');
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    loadKeywords();
+                }
+            });
+            pagination.appendChild(prevBtn);
+            
+            // 页码按钮
+            for (let i = 1; i <= totalPages; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.textContent = i;
+                pageBtn.classList.add('page-btn');
+                if (i === currentPage) {
+                    pageBtn.classList.add('active');
+                }
+                pageBtn.addEventListener('click', () => {
+                    currentPage = i;
+                    loadKeywords();
+                });
+                pagination.appendChild(pageBtn);
+            }
+            
+            // 下一页
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = '下一页';
+            nextBtn.classList.add('page-btn');
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.addEventListener('click', () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    loadKeywords();
+                }
+            });
+            pagination.appendChild(nextBtn);
+        }
+        
+        // 打开添加关键字模态框
+        function openAddModal() {
+            modalTitle.textContent = '添加关键字';
+            keywordForm.reset();
+            document.getElementById('keyword-id').value = '';
+            showModal();
+        }
+        
+        // 打开编辑关键字模态框
+        async function openEditModal(keywordId) {
+            try {
+                const response = await fetch(`/api/keywords/${keywordId}`, {
+                    headers: {
+                        'X-Timestamp': apiAuth.timestamp,
+                        'X-Key': apiAuth.key
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('获取关键字详情失败');
+                }
+                
+                const data = await response.json();
+                const keyword = data.data || data; // 兼容新旧格式
+                
+                // 填充表单
+                document.getElementById('keyword-id').value = keyword.id || '';
+                document.getElementById('keyword-name').value = keyword.name || '';
+                
+                modalTitle.textContent = '编辑关键字';
+                showModal();
+            } catch (error) {
+                console.error('加载关键字详情失败:', error);
+                showMessage('加载关键字详情失败，请重试', 'error');
+            }
+        }
+        
+        // 处理表单提交
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const keywordId = document.getElementById('keyword-id').value;
+            const isEdit = !!keywordId;
+            
+            const formData = {
+                name: document.getElementById('keyword-name').value.trim()
+            };
+            
+            // 验证必填字段
+            if (!formData.name) {
+                showError('请填写关键字名称');
+                return;
+            }
+            
+            try {
+                let response;
+                
+                if (isEdit) {
+                    // 更新关键字
+                    response = await fetch(`/api/keywords/${keywordId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Timestamp': apiAuth.timestamp,
+                            'X-Key': apiAuth.key
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                } else {
+                    // 创建关键字
+                    response = await fetch('/api/keywords', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Timestamp': apiAuth.timestamp,
+                            'X-Key': apiAuth.key
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                }
+                
+                // 先解析响应体，无论成功与否
+                const result = await response.json().catch(() => ({}));
+                
+                // 检查HTTP状态和响应的success字段
+                if (!response.ok || (result.hasOwnProperty('success') && !result.success)) {
+                    throw new Error(result.message || result.error || '保存关键字失败');
+                }
+                
+                closeModal();
+                loadKeywords();
+                showMessage(isEdit ? '关键字更新成功' : '关键字创建成功', 'success');
+            } catch (error) {
+                console.error('保存关键字失败:', error);
+                showError(error.message || '保存关键字失败，请重试');
+            }
+        }
+        
+        // 删除关键字
+        async function deleteKeyword(keywordId) {
+            if (!confirm('确定要删除这个关键字吗？此操作不可撤销。')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/keywords/${keywordId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-Timestamp': apiAuth.timestamp,
+                        'X-Key': apiAuth.key
+                    }
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error || '删除关键字失败');
+                }
+                
+                loadKeywords();
+                showMessage('关键字删除成功', 'success');
+            } catch (error) {
+                console.error('删除关键字失败:', error);
+                showMessage(error.message || '删除关键字失败，请重试', 'error');
+            }
+        }
+        
+        // 工具函数
+        function formatDate(dateString) {
+            // 处理空值或undefined
+            if (!dateString) {
+                return '暂无时间';
+            }
+            
+            // 尝试创建日期对象
+            const date = new Date(dateString);
+            
+            // 如果直接转换失败，尝试修复可能的日期格式问题
+            if (isNaN(date.getTime())) {
+                // 尝试处理不同的日期格式，特别是MySQL的datetime格式
+                // 例如：2023-12-31 23:59:59 或 2023-12-31T23:59:59
+                const normalizedDate = dateString.replace(/\s/g, 'T') + 'Z';
+                const parsedDate = new Date(normalizedDate);
+                
+                if (!isNaN(parsedDate.getTime())) {
+                    return parsedDate.toLocaleString('zh-CN');
+                }
+                
+                // 如果仍然无效，尝试其他格式修复
+                const altDate = new Date(dateString.replace(/-/g, '/'));
+                if (!isNaN(altDate.getTime())) {
+                    return altDate.toLocaleString('zh-CN');
+                }
+                
+                return '暂无时间';
+            }
+            
+            return date.toLocaleString('zh-CN');
+        }
+        
+        function showModal() {
+            keywordModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeModal() {
+            keywordModal.classList.remove('active');
+            document.body.style.overflow = '';
+            errorContainer.style.display = 'none';
+        }
+        
+        function showError(message) {
+            errorContainer.textContent = message;
+            errorContainer.className = 'error-message';
+            errorContainer.style.display = 'block';
+        }
+        
+        function showMessage(message, type = 'error') {
+            messageContainer.textContent = message;
+            messageContainer.className = type === 'success' ? 'success-message' : 'error-message';
+            messageContainer.style.display = 'block';
+            
+            // 3秒后自动隐藏消息
+            setTimeout(() => {
+                messageContainer.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ykm ^_^-文章管理</title>
+    <!-- 引入wangEditor富文本编辑器 -->
+    <script src="/admin/public/js/wangEditor.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 侧边栏样式 */
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 1px solid #34495e;
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-header h2 {
+            color: #ffffff;
+            font-size: 20px;
+        }
+        
+        .nav-list {
+            list-style: none;
+        }
+        
+        .nav-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .nav-item:hover {
+            background-color: #34495e;
+        }
+        
+        .nav-item.active {
+            background-color: #3498db;
+        }
+        
+        .nav-item a {
+            color: #ecf0f1;
+            text-decoration: none;
+            display: block;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        /* 顶部导航栏 */
+        .top-navbar {
+            background-color: #ffffff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .page-title {
+            font-size: 20px;
+            color: #2c3e50;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logout-btn {
+            background-color: #e74c3c;
+            color: #ffffff;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        /* 操作栏 */
+        .action-bar {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .add-btn {
+            background-color: #27ae60;
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        .add-btn:hover {
+            background-color: #229954;
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .filter-group select,
+        .filter-group input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        /* 表格样式 */
+        .data-table {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+            white-space: nowrap;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-published {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-draft {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .edit-btn,
+        .delete-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        .edit-btn {
+            background-color: #3498db;
+            color: #ffffff;
+        }
+        
+        .edit-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .delete-btn {
+            background-color: #e74c3c;
+            color: #ffffff;
+        }
+        
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            gap: 5px;
+        }
+        
+        .page-btn {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            background-color: #ffffff;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        .page-btn:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .page-btn.active {
+            background-color: #3498db;
+            color: #ffffff;
+            border-color: #3498db;
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 30px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            color: #2c3e50;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6c757d;
+        }
+        
+        .close-btn:hover {
+            color: #495057;
+        }
+        
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555555;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dddddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .form-group textarea {
+            min-height: 200px;
+            resize: vertical;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .cancel-btn {
+            padding: 10px 20px;
+            border: 1px solid #ddd;
+            background-color: #ffffff;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .cancel-btn:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .save-btn {
+            padding: 10px 20px;
+            border: none;
+            background-color: #27ae60;
+            color: #ffffff;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .save-btn:hover {
+            background-color: #229954;
+        }
+        
+        /* 错误提示 */
+        .error-message {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border-left: 4px solid #c62828;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+            
+            .main-content {
+                margin-left: 200px;
+            }
+            
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+            
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+    <!-- 富文本编辑器样式 -->
+    <style>
+        /* 编辑器容器样式 */
+        #editor-container {
+            margin-bottom: 15px;
+        }
+        /* 编辑器工具栏样式优化 */
+        .w-e-toolbar {
+            padding: 5px;
+            flex-wrap: wrap;
+        }
+        .w-e-text-container {
+            height: 350px !important;
+            overflow-y: auto;
+        }
+        /* 预览模态框样式 */
+        #previewModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 9999;
+            display: none;
+            overflow-y: auto;
+        }
+        #previewModal .modal-content {
+            max-width: 900px;
+            margin: 50px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+        }
+        #previewContent {
+            margin-top: 20px;
+            line-height: 1.8;
+            color: #333;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>博客管理后台</h2>
+            </div>
+            
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a href="/admin">仪表盘</a>
+                </li>
+                <li class="nav-item active">
+                    <a href="/admin/posts">文章管理</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/categories">分类管理</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/keywords">关键字管理</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/logs">访问日志</a>
+                </li>
+            </ul>
+        </aside>
+        
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 顶部导航栏 -->
+            <nav class="top-navbar">
+                <div class="page-title">文章管理</div>
+                <div class="user-info">
+                    <span>欢迎，<%= username %></span>
+                    <a href="/admin/logout"><button class="logout-btn">退出登录</button></a>
+                </div>
+            </nav>
+            
+            <!-- 操作栏 -->
+            <div class="action-bar">
+                <button id="add-post-btn" class="add-btn">添加文章</button>
+                <div class="filter-group">
+                    <select id="category-filter">
+                        <option value="">全部分类</option>
+                        <% categories.forEach(category => { %>
+                        <option value="<%= category.id %>"><%= category.name %></option>
+                        <% }) %>
+                    </select>
+                    <select id="search-type" style="margin: 0 5px;">
+                        <option value="title">按标题</option>
+                        <option value="category">按分类</option>
+                    </select>
+                    <input type="text" id="search-input" placeholder="搜索文章...">
+                    <button id="search-btn">搜索</button>
+                    <button id="clear-search">清空</button>
+                </div>
+                <div class="sort-group" style="margin-left: 20px;">
+                    <label>排序:</label>
+                    <select id="sort-by">
+                        <option value="">默认排序</option>
+                        <option value="created_at">创建时间</option>
+                        <option value="view_count">浏览量</option>
+                        <option value="title">标题</option>
+                    </select>
+                    <select id="sort-order">
+                        <option value="desc">降序</option>
+                        <option value="asc">升序</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- 数据表格 -->
+            <div class="data-table">
+                <div class="table-wrapper">
+                    <table id="posts-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>标题</th>
+                                <th>分类</th>
+                                <th>发布时间</th>
+                                <th>浏览量</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="posts-table-body">
+                            <!-- 数据将通过JavaScript动态加载 -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 分页 -->
+                <div id="pagination" class="pagination">
+                    <!-- 分页按钮将通过JavaScript动态加载 -->
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- 添加/编辑文章模态框 -->
+    <div id="post-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">添加文章</h3>
+                <button id="close-modal-btn" class="close-btn">&times;</button>
+            </div>
+            
+            <div id="error-container" style="display: none;"></div>
+            
+            <form id="post-form">
+                <input type="hidden" id="post-id">
+                
+                <div class="form-group">
+                    <label for="post-title">标题</label>
+                    <input type="text" id="post-title" name="title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="post-excerpt">摘要</label>
+                    <textarea id="post-excerpt" name="excerpt" placeholder="请输入文章摘要（可选）" rows="4"></textarea>
+                    <small>如果不填写，系统将自动从内容中提取前200个字符作为摘要</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="post-image">图片URL</label>
+                    <input type="text" id="post-image" name="image" placeholder="请输入图片URL（可选）">
+                    <small>支持网络图片URL，用于在文章列表中展示</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="post-category">分类</label>
+                    <select id="post-category" name="category_id" required>
+                        <option value="">请选择分类</option>
+                        <% categories.forEach(category => { %>
+                        <option value="<%= category.id %>"><%= category.name %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editor-container">内容</label>
+                    <!-- 隐藏的textarea用于表单提交 -->
+                    <textarea id="post-content" name="content" style="display: none;"></textarea>
+                    <!-- 富文本编辑器容器 -->
+                    <div id="editor-container" style="border: 1px solid #ddd; min-height: 400px;"></div>
+                </div>
+                <div class="form-group">
+                    <label for="post-status">状态</label>
+                    <select id="post-status" name="status">
+                        <option value="published">已发布</option>
+                        <option value="draft">草稿</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="post-keywords-search">关键字（搜索选择）</label>
+                    <div class="keyword-select-container">
+                        <div id="selected-keywords" class="selected-keywords">
+                            <!-- 已选关键字标签将在这里动态显示 -->
+                        </div>
+                        <div class="keyword-search-wrapper">
+                            <input type="text" id="post-keywords-search" placeholder="搜索关键字..." autocomplete="off">
+                            <div id="keyword-suggestions" class="keyword-suggestions" style="display: none;">
+                                <!-- 搜索建议将通过JavaScript动态加载 -->
+                            </div>
+                        </div>
+                    </div>
+                    <small>搜索并选择关键字，已选关键字会显示在上方</small>
+                </div>
+                <style>
+                    .keyword-select-container {
+                        position: relative;
+                    }
+                    .selected-keywords {
+                        min-height: 32px;
+                        border: 1px solid #ddd;
+                        border-radius: 4px;
+                        padding: 4px;
+                        margin-bottom: 8px;
+                        display: flex;
+                        flex-wrap: wrap;
+                        gap: 4px;
+                    }
+                    .keyword-tag {
+                        background: #e3f2fd;
+                        border: 1px solid #2196f3;
+                        border-radius: 12px;
+                        padding: 2px 8px;
+                        font-size: 12px;
+                        display: inline-flex;
+                        align-items: center;
+                    }
+                    .keyword-tag-remove {
+                        margin-left: 4px;
+                        cursor: pointer;
+                        color: #2196f3;
+                    }
+                    .keyword-tag-remove:hover {
+                        color: #d32f2f;
+                    }
+                    .keyword-search-wrapper {
+                        position: relative;
+                    }
+                    .keyword-suggestions {
+                        position: absolute;
+                        top: 100%;
+                        left: 0;
+                        right: 0;
+                        background: white;
+                        border: 1px solid #ddd;
+                        border-top: none;
+                        max-height: 200px;
+                        overflow-y: auto;
+                        z-index: 1000;
+                    }
+                    .keyword-suggestion-item {
+                        padding: 8px 12px;
+                        cursor: pointer;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                    }
+                    .keyword-suggestion-item:hover {
+                        background: #f5f5f5;
+                    }
+                    .keyword-id {
+                        font-size: 11px;
+                        color: #666;
+                    }
+                </style>
+                
+                <div class="form-actions">
+                    <button type="button" id="cancel-form-btn" class="cancel-btn">取消</button>
+                    <button type="submit" class="save-btn">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // 初始化wangEditor富文本编辑器
+        let editor = null;
+        
+        function initEditor() {
+            // 检查 wangEditor 对象是否已加载
+            if (typeof wangEditor === 'undefined') {
+                console.error('wangEditor 尚未加载，请检查 CDN 链接是否正确');
+                return;
+            }
+            
+            if (editor) {
+                editor.destroy();
+            }
+            
+            editor = new wangEditor('#editor-container');
+            
+            // 编辑器配置
+            editor.config.menus = [
+                'head', // 标题
+                'bold', 'italic', 'underline', 'strikeThrough', // 粗体、斜体、下划线、删除线
+                'fontSize', 'fontColor', 'bgColor', // 字号、字体颜色、背景色
+                'justifyLeft', 'justifyCenter', 'justifyRight', // 左对齐、居中、右对齐
+                'list', 'todo', // 无序列表、待办列表
+                'link', 'image', // 链接、图片
+                'table', // 表格
+                'code', // 代码块
+                'undo', 'redo' // 撤销、重做
+            ];
+            
+            // 图片上传配置
+            editor.config.uploadImgShowBase64 = true; // 图片转Base64，直接嵌入内容
+            editor.config.uploadImgMaxSize = 5 * 1024 * 1024; // 图片最大5MB
+            editor.config.uploadImgAccept = ['jpg', 'jpeg', 'png', 'gif']; // 支持的图片格式
+            
+            // 其他优化配置
+            editor.config.focus = true; // 初始化后自动聚焦编辑器
+            editor.config.zIndex = 100; // 避免与模态框冲突
+            
+            // 初始化编辑器
+            editor.create();
+        }
+        
+        // API认证信息
+        const apiAuth = JSON.parse('<%- JSON.stringify(apiAuth) %>');
+        
+        // 当前页码和每页大小，从服务器获取初始值
+        let currentPage = <%- currentPage || 1 %>;
+        const pageSize = <%- pageSize || 10 %>;
+        
+        // DOM元素
+        const postsTableBody = document.getElementById('posts-table-body');
+        const pagination = document.getElementById('pagination');
+        const postModal = document.getElementById('post-modal');
+        const postForm = document.getElementById('post-form');
+        const modalTitle = document.getElementById('modal-title');
+        const addPostBtn = document.getElementById('add-post-btn');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const cancelFormBtn = document.getElementById('cancel-form-btn');
+        const errorContainer = document.getElementById('error-container');
+        const categoryFilter = document.getElementById('category-filter');
+        const searchInput = document.getElementById('search-input');
+        
+        // 页面加载时优先使用服务器渲染的数据
+        document.addEventListener('DOMContentLoaded', () => {
+            // 尝试使用服务器传递的初始数据
+            const initialPosts = <%- JSON.stringify(posts || []) %>;
+            const initialTotal = <%- total || 0 %>;
+            
+            // 先渲染服务器数据
+            if (initialPosts && initialPosts.length > 0) {
+                renderPosts(initialPosts);
+                renderPagination(initialTotal);
+            }
+            
+            // 事件监听
+            addPostBtn.addEventListener('click', openAddModal);
+            closeModalBtn.addEventListener('click', closeModal);
+            cancelFormBtn.addEventListener('click', closeModal);
+            postForm.addEventListener('submit', handleFormSubmit);
+            
+            // 绑定分类筛选事件
+            categoryFilter.addEventListener('change', () => {
+                currentPage = 1;
+                loadPosts();
+            });
+            
+            // 绑定搜索按钮事件
+            document.getElementById('search-btn').addEventListener('click', () => {
+                currentPage = 1;
+                loadPosts();
+            });
+            
+            // 绑定清空搜索按钮事件
+            document.getElementById('clear-search').addEventListener('click', () => {
+                document.getElementById('search-input').value = '';
+                document.getElementById('search-type').value = 'title';
+                document.getElementById('sort-by').value = '';
+                document.getElementById('sort-order').value = 'desc';
+                currentPage = 1;
+                loadPosts();
+            });
+            
+            // 绑定回车键搜索
+            document.getElementById('search-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    currentPage = 1;
+                    loadPosts();
+                }
+            });
+            
+            // 绑定排序变更事件
+            document.getElementById('sort-by').addEventListener('change', () => {
+                currentPage = 1;
+                loadPosts();
+            });
+            
+            document.getElementById('sort-order').addEventListener('change', () => {
+                currentPage = 1;
+                loadPosts();
+            });
+            
+            // 关键字搜索功能 - 新实现
+            const keywordsSearchInput = document.getElementById('post-keywords-search');
+            const keywordSuggestions = document.getElementById('keyword-suggestions');
+            const selectedKeywordsContainer = document.getElementById('selected-keywords');
+            // 移到这里，使其在全局作用域可访问
+            let selectedKeywords = new Map(); // 使用Map存储已选关键字，key为id，value为name
+            
+            keywordsSearchInput.addEventListener('input', debounce(handleKeywordInput, 300));
+            keywordsSearchInput.addEventListener('keydown', handleKeywordKeydown);
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.keyword-select-container')) {
+                    keywordSuggestions.style.display = 'none';
+                }
+            });
+            
+            // 防抖函数
+            function debounce(func, delay) {
+                let timer;
+                return function() {
+                    const context = this;
+                    const args = arguments;
+                    clearTimeout(timer);
+                    timer = setTimeout(() => func.apply(context, args), delay);
+                };
+            }
+            
+            // 处理关键字输入
+            async function handleKeywordInput() {
+                const inputVal = this.value.trim();
+                
+                // 如果输入框为空，隐藏建议列表
+                if (!inputVal) {
+                    keywordSuggestions.style.display = 'none';
+                    return;
+                }
+                
+                try {
+                    // 搜索关键词
+                    const response = await fetch(`/api/keywords/search?q=${encodeURIComponent(inputVal)}`, {
+                        headers: {
+                            'X-Timestamp': apiAuth.timestamp,
+                            'X-Key': apiAuth.key
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        // 适配API返回格式，支持{data: keywords}格式
+                        const keywords = data.data || data;
+                        renderKeywordSuggestions(keywords);
+                    }
+                } catch (error) {
+                    console.error('搜索关键字失败:', error);
+                }
+            }
+            
+            // 渲染关键字建议
+            function renderKeywordSuggestions(keywords) {
+                if (!keywords || keywords.length === 0) {
+                    keywordSuggestions.style.display = 'none';
+                    return;
+                }
+                
+                keywordSuggestions.innerHTML = '';
+                
+                keywords.forEach(keyword => {
+                    // 跳过已选的关键字
+                    if (selectedKeywords.has(keyword.id)) {
+                        return;
+                    }
+                    
+                    const item = document.createElement('div');
+                    item.className = 'keyword-suggestion-item';
+                    
+                    const nameSpan = document.createElement('span');
+                    nameSpan.textContent = keyword.name;
+                    
+                    const idSpan = document.createElement('span');
+                    idSpan.className = 'keyword-id';
+                    idSpan.textContent = `ID: ${keyword.id}`;
+                    
+                    item.appendChild(nameSpan);
+                    item.appendChild(idSpan);
+                    
+                    item.addEventListener('click', () => selectKeyword(keyword.id, keyword.name));
+                    keywordSuggestions.appendChild(item);
+                });
+                
+                keywordSuggestions.style.display = 'block';
+            }
+            
+            // 选择关键字
+            function selectKeyword(keywordId, keywordName) {
+                // 添加到已选关键字
+                selectedKeywords.set(keywordId, keywordName);
+                
+                // 更新UI显示
+                renderSelectedKeywords();
+                
+                // 清空搜索框并隐藏建议列表
+                keywordsSearchInput.value = '';
+                keywordSuggestions.style.display = 'none';
+                keywordsSearchInput.focus();
+            }
+            
+            // 渲染已选关键字
+            function renderSelectedKeywords() {
+                selectedKeywordsContainer.innerHTML = '';
+                
+                if (selectedKeywords.size === 0) {
+                    // 可以添加一个空状态提示
+                    return;
+                }
+                
+                selectedKeywords.forEach((name, id) => {
+                    const tag = document.createElement('div');
+                    tag.className = 'keyword-tag';
+                    tag.setAttribute('data-keyword-id', id);
+                    
+                    const nameSpan = document.createElement('span');
+                    nameSpan.textContent = name;
+                    
+                    const removeBtn = document.createElement('span');
+                    removeBtn.className = 'keyword-tag-remove';
+                    removeBtn.textContent = '×';
+                    removeBtn.addEventListener('click', () => removeKeyword(id));
+                    
+                    tag.appendChild(nameSpan);
+                    tag.appendChild(removeBtn);
+                    selectedKeywordsContainer.appendChild(tag);
+                });
+            }
+            
+            // 移除关键字
+            function removeKeyword(keywordId) {
+                selectedKeywords.delete(keywordId);
+                renderSelectedKeywords();
+            }
+            
+
+            
+            // 清空已选关键字
+            function clearSelectedKeywords() {
+                selectedKeywords.clear();
+                renderSelectedKeywords();
+            }
+            
+            // 处理关键字输入框按键事件
+            function handleKeywordKeydown(e) {
+                // 按Enter键时添加当前输入的内容作为关键字
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const inputVal = this.value.trim();
+                    // 安全地分割关键字，去除空项和多余的空格
+                    const parts = inputVal.split(',').map(k => k.trim()).filter(k => k);
+                    if (parts.length > 0) {
+                        // 确保格式正确，使用逗号加空格分隔
+                        this.value = parts.join(', ') + ', ';
+                    }
+                }
+                // 处理退格键，确保正确删除关键字
+                else if (e.key === 'Backspace' && this.value.endsWith(', ')) {
+                    this.value = this.value.slice(0, -2);
+                }
+            }
+            
+            // 最后通过API加载最新数据（异步）
+            setTimeout(loadPosts, 100);
+        });
+        
+        // 加载文章列表
+        async function loadPosts() {
+            try {
+                const categoryId = categoryFilter.value;
+                const searchTerm = searchInput.value.trim();
+                const searchType = document.getElementById('search-type').value;
+                const sortBy = document.getElementById('sort-by').value;
+                const sortOrder = document.getElementById('sort-order').value;
+                
+                let url = `/api/posts?page=${currentPage}&limit=${pageSize}`;
+                
+                // 移除默认的status=published限制，显示所有状态的文章
+                if (categoryId) {
+                    url += `&category_id=${categoryId}`;
+                }
+                if (searchTerm) {
+                    url += `&search=${encodeURIComponent(searchTerm)}&search_by=${searchType}`;
+                }
+                if (sortBy) {
+                    url += `&sort_by=${sortBy}&sort_order=${sortOrder}`;
+                }
+                
+                const response = await fetch(url, {
+                    headers: {
+                        'X-Timestamp': apiAuth.timestamp,
+                        'X-Key': apiAuth.key
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('加载文章列表失败');
+                }
+                
+                const data = await response.json();
+                // 适配API返回格式
+                const posts = data.data?.posts || data.posts || [];
+                const total = data.data?.total || data.total || 0;
+                
+                renderPosts(posts);
+                renderPagination(total);
+            } catch (error) {
+                console.error('加载文章失败:', error);
+                showError('加载文章失败，请重试');
+                // 清空表格并显示空状态
+                postsTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 20px;">加载失败，请重试</td>
+                    </tr>
+                `;
+            }
+        }
+        
+        // 渲染文章列表
+        function renderPosts(posts) {
+            // 清空表格内容，避免重复渲染
+            
+            if (!posts || posts.length === 0) {
+                const emptyRow = document.createElement('tr');
+                emptyRow.innerHTML = `
+                    <td colspan="7" style="text-align: center; padding: 20px;">暂无文章</td>
+                `;
+                postsTableBody.appendChild(emptyRow);
+                return;
+            }
+            
+            posts.forEach(post => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${post.id}</td>
+                    <td>${post.title || '无标题'}</td>
+                    <td>${post.category_name || '未分类'}</td>
+                    <td>${formatDate(post.created_at)}</td>
+                    <td>${post.view_count || 0}</td>
+                    <td>
+                        <span class="status-badge status-${post.status}">
+                            ${post.status === 'published' ? '已发布' : post.status === 'draft' ? '草稿' : '未知'}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="edit-btn" data-id="${post.id}" data-title="${post.title || ''}">
+                                ${post.title ? '编辑' : '无操作'}
+                            </button>
+                            <button class="delete-btn" data-id="${post.id}">
+                                删除
+                            </button>
+                        </div>
+                    </td>
+                `;
+                postsTableBody.appendChild(row);
+            });
+            
+            // 添加编辑和删除按钮的事件监听
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (btn.dataset.title) { // 只有有标题的行才能编辑
+                        openEditModal(btn.dataset.id);
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => deletePost(btn.dataset.id));
+            });
+        }
+        
+        // 渲染分页
+        function renderPagination(total) {
+            const totalPages = Math.ceil(total / pageSize);
+            pagination.innerHTML = '';
+            
+            // 上一页
+            const prevBtn = document.createElement('button');
+            prevBtn.textContent = '上一页';
+            prevBtn.classList.add('page-btn');
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    loadPosts();
+                }
+            });
+            pagination.appendChild(prevBtn);
+            
+            // 页码按钮
+            for (let i = 1; i <= totalPages; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.textContent = i;
+                pageBtn.classList.add('page-btn');
+                if (i === currentPage) {
+                    pageBtn.classList.add('active');
+                }
+                pageBtn.addEventListener('click', () => {
+                    currentPage = i;
+                    loadPosts();
+                });
+                pagination.appendChild(pageBtn);
+            }
+            
+            // 下一页
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = '下一页';
+            nextBtn.classList.add('page-btn');
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.addEventListener('click', () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    loadPosts();
+                }
+            });
+            pagination.appendChild(nextBtn);
+        }
+        
+        // 打开添加文章模态框
+        function openAddModal() {
+            modalTitle.textContent = '添加文章';
+            postForm.reset();
+            document.getElementById('post-id').value = '';
+            showModal();
+            
+            // 初始化富文本编辑器
+            initEditor();
+            
+            // 清空已选关键字
+            clearSelectedKeywords();
+        }
+        
+        // 打开编辑文章模态框
+        async function openEditModal(postId) {
+            try {
+                // 直接通过文章ID获取文章详情
+                const response = await fetch(`/api/posts/${postId}`, {
+                    headers: {
+                        'X-Timestamp': apiAuth.timestamp,
+                        'X-Key': apiAuth.key
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('获取文章详情失败');
+                }
+                
+                const data = await response.json();
+                // 适配API返回格式
+                const post = data.data || data;
+                
+                if (!post) {
+                    throw new Error('未找到该文章');
+                }
+                
+                // 先显示模态框，确保DOM元素初始化完成
+                modalTitle.textContent = '编辑文章';
+                showModal();
+                
+                // 填充表单（现在模态框已显示，DOM元素可访问）
+                // 为所有DOM操作添加空值检查
+                const postIdElement = document.getElementById('post-id');
+                if (postIdElement) postIdElement.value = post.id; // 使用文章ID而非分类ID
+                
+                const postTitleElement = document.getElementById('post-title');
+                if (postTitleElement) postTitleElement.value = post.title || '';
+                
+                const postCategoryElement = document.getElementById('post-category');
+                if (postCategoryElement) postCategoryElement.value = post.category_id || '';
+                
+                const postContentElement = document.getElementById('post-content');
+                if (postContentElement) postContentElement.value = post.content || '';
+                
+                // 初始化富文本编辑器并设置内容
+                initEditor();
+                if (post.content) {
+                    editor.txt.html(post.content);
+                }
+                
+                const postExcerptElement = document.getElementById('post-excerpt');
+                if (postExcerptElement) postExcerptElement.value = post.excerpt || '';
+                
+                const postImageElement = document.getElementById('post-image');
+                if (postImageElement) postImageElement.value = post.image || '';
+                
+                const postStatusElement = document.getElementById('post-status');
+                if (postStatusElement) postStatusElement.value = post.status || 'published';
+                
+                // 获取文章关键字
+                try {
+                    const keywordsResponse = await fetch(`/api/posts/${post.id}/keywords`, {
+                        headers: {
+                            'X-Timestamp': apiAuth.timestamp,
+                            'X-Key': apiAuth.key
+                        }
+                    });
+                    
+                    if (keywordsResponse.ok) {
+                        const keywordsData = await keywordsResponse.json();
+                        // 适配API返回格式
+                        const keywords = Array.isArray(keywordsData) ? keywordsData : (keywordsData.data || []);
+                        
+                        // 确保关键字输入元素存在
+                        const keywordsInput = document.getElementById('post-keywords');
+                        if (keywordsInput) {
+                            // 确保keywords是数组并且每个元素有name属性
+                            if (Array.isArray(keywords) && keywords.length > 0 && keywords[0].name) {
+                                keywordsInput.value = keywords.map(k => k.name).join(', ');
+                            } else {
+                                keywordsInput.value = '';
+                            }
+                        }
+                    }
+                } catch (err) {
+                    console.error('获取文章关键字失败:', err);
+                    // 安全地设置值
+                    const keywordsInput = document.getElementById('post-keywords');
+                    if (keywordsInput) {
+                        keywordsInput.value = '';
+                    }
+                }
+            } catch (error) {
+                console.error('加载文章详情失败:', error);
+                showError('加载文章详情失败，请重试');
+            }
+        }
+        
+        // 为关键字输入框添加搜索功能
+        function initKeywordSearch() {
+            const keywordsInput = document.getElementById('post-keywords');
+            const suggestionsContainer = document.getElementById('keyword-suggestions');
+            
+            if (!keywordsInput || !suggestionsContainer) return;
+            
+            // 搜索定时器
+            let searchTimeout;
+            
+            // 输入事件监听
+            keywordsInput.addEventListener('input', function(e) {
+                clearTimeout(searchTimeout);
+                
+                // 获取输入的最后一个关键字片段（在最后一个逗号之后的内容）
+                const inputValue = e.target.value.trim();
+                const parts = inputValue.split(',');
+                const lastPart = parts[parts.length - 1].trim();
+                
+                // 如果最后一部分不为空，执行搜索
+                if (lastPart) {
+                    searchTimeout = setTimeout(() => {
+                        searchKeywords(lastPart);
+                    }, 300);
+                } else {
+                    suggestionsContainer.style.display = 'none';
+                }
+            });
+            
+            // 点击外部关闭建议
+            document.addEventListener('click', function(e) {
+                if (!keywordsInput.contains(e.target) && !suggestionsContainer.contains(e.target)) {
+                    suggestionsContainer.style.display = 'none';
+                }
+            });
+            
+            // 搜索关键字
+            async function searchKeywords(query) {
+                try {
+                    const response = await fetch(`/api/keywords/search?q=${encodeURIComponent(query)}`, {
+                        headers: {
+                            'X-Timestamp': apiAuth.timestamp,
+                            'X-Key': apiAuth.key
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const keywords = await response.json();
+                        showSuggestions(keywords);
+                    }
+                } catch (err) {
+                    console.error('搜索关键字失败:', err);
+                }
+            }
+            
+            // 显示搜索建议
+            function showSuggestions(keywords) {
+                suggestionsContainer.innerHTML = '';
+                suggestionsContainer.style.display = 'block';
+                
+                if (!Array.isArray(keywords) || keywords.length === 0) {
+                    // 提供创建新关键字的选项
+                    const newKeywordOption = document.createElement('div');
+                    newKeywordOption.className = 'keyword-suggestion';
+                    newKeywordOption.textContent = `创建新关键字: ${keywordsInput.value.split(',').pop().trim()}`;
+                    newKeywordOption.dataset.isNew = 'true';
+                    suggestionsContainer.appendChild(newKeywordOption);
+                } else {
+                    // 添加现有关键字选项
+                    keywords.forEach(keyword => {
+                        if (keyword.name) {
+                            const suggestion = document.createElement('div');
+                            suggestion.className = 'keyword-suggestion';
+                            suggestion.textContent = keyword.name;
+                            suggestion.dataset.keywordId = keyword.id;
+                            suggestionsContainer.appendChild(suggestion);
+                        }
+                    });
+                    
+                    // 添加创建新关键字的选项
+                    const lastKeyword = keywordsInput.value.split(',').pop().trim();
+                    if (lastKeyword && !keywords.some(k => k.name === lastKeyword)) {
+                        const newKeywordOption = document.createElement('div');
+                        newKeywordOption.className = 'keyword-suggestion';
+                        newKeywordOption.textContent = `创建新关键字: ${lastKeyword}`;
+                        newKeywordOption.dataset.isNew = 'true';
+                        suggestionsContainer.appendChild(newKeywordOption);
+                    }
+                }
+                
+                // 添加点击事件
+                const suggestionItems = suggestionsContainer.querySelectorAll('.keyword-suggestion');
+                suggestionItems.forEach(item => {
+                    item.addEventListener('click', function() {
+                        const selectedKeyword = this.textContent.replace('创建新关键字: ', '').trim();
+                        const currentValue = keywordsInput.value;
+                        const parts = currentValue.split(',');
+                        
+                        if (parts.length > 1) {
+                            parts[parts.length - 1] = selectedKeyword;
+                            keywordsInput.value = parts.join(', ');
+                        } else {
+                            keywordsInput.value = selectedKeyword;
+                        }
+                        
+                        suggestionsContainer.style.display = 'none';
+                        keywordsInput.focus();
+                    });
+                });
+            }
+        }
+        
+        // 全局变量 - 存储已选关键字
+        let selectedKeywords = new Map();
+        
+        // 初始化关键字搜索功能
+            initKeywordSearch();
+        
+        // 获取已选关键字ID数组 - 全局函数
+        function getSelectedKeywordIds() {
+            return Array.from(selectedKeywords.keys());
+        }
+        
+        // 全局的清空已选关键字函数
+        function clearSelectedKeywords() {
+            selectedKeywords.clear();
+            const selectedKeywordsContainer = document.querySelector('.selected-keywords');
+            if (selectedKeywordsContainer) {
+                selectedKeywordsContainer.innerHTML = '';
+            }
+        }
+        
+        // 处理表单提交
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            // 获取表单字段并添加空值检查
+            const postIdElement = document.getElementById('post-id');
+            const postId = postIdElement ? postIdElement.value : '';
+            const isEdit = !!postId;
+            
+            // 为所有表单字段添加空值检查
+            const getElementValue = (elementId, defaultValue = '', shouldTrim = false) => {
+                const element = document.getElementById(elementId);
+                if (!element) return defaultValue;
+                const value = element.value || defaultValue;
+                return shouldTrim ? value.trim() : value;
+            };
+            
+            // 从富文本编辑器获取内容并更新到隐藏的textarea
+            const postContentElement = document.getElementById('post-content');
+            if (postContentElement && editor) {
+                postContentElement.value = editor.txt.html();
+            }
+            
+            const formData = {
+                title: getElementValue('post-title', '', true),
+                category_id: getElementValue('post-category', ''),
+                content: getElementValue('post-content', '', true),
+                excerpt: getElementValue('post-excerpt', '', true),
+                image: getElementValue('post-image', '', true),
+                status: getElementValue('post-status', 'published')
+            };
+            
+            // 验证必填字段
+            if (!formData.title || !formData.category_id) {
+                showError('请填写标题和分类');
+                return;
+            }
+            
+            // 验证内容（支持HTML内容，移除HTML标签后检查是否有实际文本）
+            if (!formData.content) {
+                showError('请填写内容');
+                return;
+            }
+            
+            // 检查内容是否只有空白或HTML标签
+            const plainContent = formData.content.replace(/<[^>]+>/g, '').trim();
+            if (!plainContent) {
+                showError('内容不能为空或只有空白字符');
+                return;
+            }
+            
+            try {
+                let response;
+                
+                if (isEdit) {
+                    // 更新文章
+                    response = await fetch(`/api/posts/${postId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Timestamp': apiAuth.timestamp,
+                            'X-Key': apiAuth.key
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                } else {
+                    // 创建文章
+                    response = await fetch('/api/posts', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Timestamp': apiAuth.timestamp,
+                            'X-Key': apiAuth.key
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                }
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error || '保存文章失败');
+                }
+                
+                const savedPost = await response.json();
+                
+                // 更新关键字 - 使用新的选择方式
+                const selectedKeywordIds = getSelectedKeywordIds();
+                if (selectedKeywordIds && selectedKeywordIds.length > 0) {
+                    try {
+                        // 安全地获取文章ID
+                        const postId = savedPost.id || savedPost.data?.id;
+                        if (!postId) {
+                            throw new Error('无效的文章ID');
+                        }
+                        
+                        const keywordsResponse = await fetch(`/api/posts/${postId}/keywords`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-Timestamp': apiAuth.timestamp,
+                                'X-Key': apiAuth.key
+                            },
+                            body: JSON.stringify({ keyword_ids: selectedKeywordIds })
+                        });
+                        
+                        if (!keywordsResponse.ok) {
+                            console.warn('保存关键字失败，但文章已成功保存');
+                        }
+                    } catch (err) {
+                        console.warn('保存关键字失败，但文章已成功保存:', err);
+                    }
+                }
+                
+                closeModal();
+                loadPosts();
+                showError('文章保存成功', 'success');
+            } catch (error) {
+                console.error('保存文章失败:', error);
+                showError(error.message || '保存文章失败，请重试');
+            }
+        }
+        
+        // 删除文章
+        async function deletePost(postId) {
+            if (!confirm('确定要删除这篇文章吗？此操作不可撤销。')) {
+                return;
+            }
+            
+            try {
+                // 直接使用文章ID进行删除操作
+                const deleteResponse = await fetch(`/api/posts/${postId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-Timestamp': apiAuth.timestamp,
+                        'X-Key': apiAuth.key
+                    }
+                });
+                
+                if (!deleteResponse.ok) {
+                    throw new Error('删除文章失败');
+                }
+                
+                loadPosts();
+                showError('文章删除成功', 'success');
+            } catch (error) {
+                console.error('删除文章失败:', error);
+                showError('删除文章失败，请重试');
+            }
+        }
+        
+        // 工具函数
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            // 检查日期是否有效
+            if (isNaN(date.getTime())) {
+                return '未知时间';
+            }
+            return date.toLocaleString('zh-CN');
+        }
+        
+        function showModal() {
+            postModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeModal() {
+            postModal.classList.remove('active');
+            document.body.style.overflow = '';
+            errorContainer.style.display = 'none';
+            
+            // 销毁富文本编辑器实例，避免内存泄漏
+            if (window.editor) {
+                editor.destroy();
+                window.editor = null;
+            }
+        }
+        
+        function showError(message, type = 'error') {
+            errorContainer.textContent = message;
+            errorContainer.className = type === 'success' ? 'success-message' : 'error-message';
+            errorContainer.style.display = 'block';
+            
+            // 3秒后自动隐藏成功消息
+            if (type === 'success') {
+                setTimeout(() => {
+                    errorContainer.style.display = 'none';
+                }, 3000);
+            }
+        }
+    </script>
+</body>
+</html>

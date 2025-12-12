@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ykm ^_^</title>
+    <link rel="stylesheet" href="/css/system.css">
+
+</head>
+<body>
+    <!-- 头部 -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="/" class="logo">Ykm ^_^</a>
+                <div class="header-right">
+                    <!-- 搜索框 -->
+                    <form class="search-form" action="/search" method="GET">
+                        <input type="text" name="q" placeholder="搜索文章..." class="search-input" value="<%= searchKeyword || '' %>">
+                    </form>
+                    <!-- 设置按钮 -->
+                    <div class="settings">
+                        <button class="settings-btn">
+                            设置
+                        </button>
+                        <div class="settings-dropdown">
+                            <!-- 主题设置 -->
+                            <div class="settings-group">
+                                <h4>主题模式</h4>
+                                <div class="theme-options">
+                                    <button class="theme-btn">白天</button>
+                                    <button class="theme-btn">夜间</button>
+                                </div>
+                            </div>
+                            <!-- 背景图片设置 -->
+                            <div class="settings-group">
+                                <h4>背景图片</h4>
+                                <div class="image-selector">
+                                    <% images.forEach(image => { %>
+                                        <img src="/images/<%= image %>" alt="背景图片" class="image-option">
+                                    <% }); %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 名言展示区 -->
+    <section class="quote-section">
+        <div class="container">
+            <p class="quote-text"><%= quote %></p>
+        </div>
+    </section>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <div class="container">
+            <!-- 分类导航 -->
+            <nav class="category-nav">
+                <ul class="category-list">
+                    <% categories.forEach(category => { %>
+                        <li class="category-item">
+                            <a href="/?category=<%= category.id %>">
+                                <%= category.name %>
+                            </a>
+                        </li>
+                    <% }); %>
+                </ul>
+            </nav>
+
+            <!-- 文章列表 -->
+            <div class="posts-container">
+                <% if (posts.length > 0) { %>
+                    <% posts.forEach(post => { %>
+                        <article class="post-card">
+                            <h2 class="post-title">
+                                <a href="/post/<%= post.id %>"><%= post.title %></a>
+                            </h2>
+                            <div class="post-meta">
+                                <span>分类: <%= post.category_name %></span>
+                                <span>发布时间: <%= new Date(post.created_at).toLocaleDateString() %></span>
+                                <span>浏览量: <%= post.view_count %></span>
+                            </div>
+                            <% if (post.excerpt && post.excerpt.trim() !== '') { %>
+                                <div class="post-excerpt">
+                                    <%= post.excerpt %>
+                                </div>
+                            <% } %>
+                            <% if (post.keywords && post.keywords.length > 0) { %>
+                                <div class="post-keywords">
+                                    <% post.keywords.filter(k => k && k.trim() !== '').forEach(keyword => { %>
+                                        <span class="keyword"><%= keyword %></span>
+                                    <% }); %>
+                                </div>
+                            <% } %>
+                        </article>
+                    <% }); %>
+                <% } else { %>
+                    <div class="no-posts">
+                        <p>暂无文章</p>
+                    </div>
+                <% } %>
+            </div>
+
+            <!-- 分页 -->
+            <% if (pagination && pagination.totalPages > 1) { %>
+                <div class="pagination">
+                    <a href="<%= (pagination.page > 1 ? '?page=' + (pagination.page - 1) : 'javascript:void(0);') %><%= selectedCategory ? '&category=' + selectedCategory : '' %><%= searchKeyword ? '&q=' + encodeURIComponent(searchKeyword) : '' %>" class="prev <%= pagination.page <= 1 ? 'disabled' : '' %>">
+                        <i class="fas fa-chevron-left"></i> 上一页
+                    </a>
+                    
+                    <% for (let i = 1; i <= pagination.totalPages; i++) { %>
+                        <a href="?page=<%= i %><%= selectedCategory ? '&category=' + selectedCategory : '' %><%= searchKeyword ? '&q=' + encodeURIComponent(searchKeyword) : '' %>" class="<%= pagination.page === i ? 'active' : '' %>">
+                            <%= i %>
+                        </a>
+                    <% } %>
+                    
+                    <a href="<%= (pagination.page < pagination.totalPages ? '?page=' + (pagination.page + 1) : 'javascript:void(0);') %><%= selectedCategory ? '&category=' + selectedCategory : '' %><%= searchKeyword ? '&q=' + encodeURIComponent(searchKeyword) : '' %>" class="next <%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>">
+                        下一页 <i class="fas fa-chevron-right"></i>
+                    </a>
+                </div>
+            <% } %>
+        </div>
+    </main>
+
+    <!-- 底部 -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-links">
+                    <a href="#">友情链接1</a>
+                    <a href="#">友情链接2</a>
+                </div>
+                <p class="copyright">© 2025 Ykm ^_^ . 保留所有权利.</p>
+                <p class="copyright">备案号: 粤ICP备12345678号</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 在服务端渲染时设置localStorage的值
+        if (typeof window !== 'undefined') {
+            // 这里的代码会在浏览器中执行
+        }
+    </script>
+    <script src="/js/main.js"></script>
+</body>
+</html>

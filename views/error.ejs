@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>错误 - Ykm ^_^</title>
+    <link rel="stylesheet" href="/css/system.css">
+</head>
+<body>
+    <div class="container">
+        <div class="error-container">
+            <h1><%= statusCode %></h1>
+            <p><%= message %></p>
+            <% if (locals.error) { %>
+                <div class="error-details">
+                    <h3>错误详情:</h3>
+                    <pre><%= locals.error.stack %></pre>
+                </div>
+            <% } %>
+            <a href="/" class="btn">返回首页</a>
+        </div>
+    </div>
+    <script src="/js/main.js"></script>
+</body>
+</html>

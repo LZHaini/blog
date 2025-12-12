@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= post.title %> - Ykm ^_^</title>
+    <link rel="stylesheet" href="/css/system.css">
+
+    <style>
+        /* 图片预览样式 */
+        .image-preview-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .image-preview-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+        
+        .image-preview-content img {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+            border-radius: 4px;
+            animation: scaleIn 0.3s ease;
+        }
+        
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .close-preview {
+            position: absolute;
+            top: -40px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 36px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .close-preview:hover {
+            color: #ff6b6b;
+            transform: rotate(90deg);
+        }
+        
+        /* 内容区域样式优化 */
+        .post-image-container {
+            margin: 20px 0;
+            text-align: center;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .post-featured-image {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            transition: transform 0.3s ease;
+        }
+        
+        .post-featured-image:hover {
+            transform: scale(1.02);
+        }
+        
+        /* 关键词样式优化 */
+        .post-keywords {
+            margin: 15px 0;
+            padding: 10px 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid #e0e0e0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .keywords-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+        
+        .keyword-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            background-color: #f0f4f8;
+            color: #1e88e5;
+            border-radius: 20px;
+            font-size: 13px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .keyword-tag:hover {
+            background-color: #1e88e5;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(30, 136, 229, 0.3);
+            text-decoration: none;
+        }
+        
+        .post-detail-content {
+            line-height: 1.8;
+            font-size: 16px;
+            word-break: break-word;
+            padding: 20px 0;
+        }
+        
+        .post-detail-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            margin: 15px 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .post-detail-content img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .post-detail-content a {
+            color: #1e88e5;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .post-detail-content a:hover {
+            color: #1565c0;
+            text-decoration: underline;
+        }
+        
+        /* 代码高亮基础样式 */
+        pre, code {
+            background-color: #f5f5f5;
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 2px 4px;
+            font-size: 0.9em;
+        }
+        
+        pre {
+            padding: 15px;
+            overflow-x: auto;
+            margin: 15px 0;
+            border: 1px solid #e0e0e0;
+        }
+        
+        pre code {
+            background: none;
+            padding: 0;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .post-detail h1 {
+                font-size: 24px;
+            }
+            
+            .post-detail-content {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部 -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="/" class="logo">Ykm ^_^</a>
+                <div class="header-right">
+                    <!-- 搜索框 -->
+                    <form class="search-form" action="/search" method="GET">
+                        <input type="text" name="q" placeholder="搜索文章..." class="search-input">
+                    </form>
+                    <!-- 设置按钮 -->
+                    <div class="settings">
+                        <button class="settings-btn">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                        <div class="settings-dropdown">
+                            <!-- 主题设置 -->
+                            <div class="settings-group">
+                                <h4>主题模式</h4>
+                                <div class="theme-options">
+                                    <button class="theme-btn">白天</button>
+                                    <button class="theme-btn">夜间</button>
+                                </div>
+                            </div>
+                            <!-- 背景图片设置 -->
+                            <div class="settings-group">
+                                <h4>背景图片</h4>
+                                <div class="image-selector">
+                                    <% images.forEach(image => { %>
+                                        <img src="/images/<%= image %>" alt="背景图片" class="image-option">
+                                    <% }); %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <div class="container">
+            <!-- 分类导航 -->
+            <nav class="category-nav">
+                <ul class="category-list">
+                    <% categories.forEach(category => { %>
+                        <li class="category-item">
+                            <a href="/?category=<%= category.id %>">
+                                <%= category.name %>
+                            </a>
+                        </li>
+                    <% }); %>
+                </ul>
+            </nav>
+
+            <!-- 文章详情 -->
+            <article class="post-detail">
+                <h1 class="post-detail-title"><%= post.title %></h1>
+                <div class="post-detail-meta">
+                    <span><i class="fas fa-folder"></i> <%= post.category_name %></span>
+                    <span><i class="fas fa-calendar-alt"></i> <%= new Date(post.created_at).toLocaleString() %></span>
+                    <span><i class="fas fa-eye"></i> <%= post.view_count %> 次浏览</span>
+                </div>
+                
+                <% if (post.keywords && post.keywords.length > 0) { %>
+                    <div class="post-keywords">
+                        <span class="keywords-label">关键词：</span>
+                        <% post.keywords.filter(k => k && k.trim() !== '').forEach(keyword => { %>
+                            <a href="/search?q=<%= encodeURIComponent(keyword) %>&search_by=keyword" class="keyword-tag" title="搜索包含此关键词的文章">
+                                <%= keyword %>
+                            </a>
+                        <% }); %>
+                    </div>
+                <% } %>
+                
+                <!-- 文章图片展示 -->
+                <% if (post.image && post.image.trim() !== '') { %>
+                <div class="post-image-container">
+                    <img src="<%= post.image %>" alt="<%= post.title %>" class="post-featured-image">
+                </div>
+                <% } %>
+                
+                <div class="post-detail-content" id="post-content">
+                    <%- post.content %>
+                </div>
+            </article>
+
+            <!-- 返回列表按钮 -->
+            <div class="back-to-list">
+                <a href="/" class="btn"><i class="fas fa-arrow-left"></i> 返回文章列表</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- 底部 -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-links">
+                    <a href="#">友情链接1</a>
+                    <a href="#">友情链接2</a>
+                </div>
+                <p class="copyright">© 2025 我的博客. 保留所有权利.</p>
+                <p class="copyright">备案号: 粤ICP备12345678号</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化图片预览功能
+            initImagePreview();
+            
+            // 平滑滚动
+            initSmoothScroll();
+            
+            // 响应式内容调整
+            initResponsiveAdjustments();
+            
+            // 增强视频和音频播放体验
+            enhanceMediaElements();
+        });
+        
+        // 图片预览功能
+        function initImagePreview() {
+            document.querySelectorAll('.post-detail-content img').forEach(img => {
+                img.style.cursor = 'pointer';
+                img.style.maxWidth = '100%';
+                img.style.height = 'auto';
+                img.style.transition = 'transform 0.3s ease';
+                
+                img.addEventListener('click', function() {
+                    // 创建预览容器
+                    const overlay = document.createElement('div');
+                    overlay.className = 'image-preview-overlay';
+                    
+                    // 创建预览内容
+                    const content = document.createElement('div');
+                    content.className = 'image-preview-content';
+                    
+                    // 创建预览图片
+                    const previewImg = document.createElement('img');
+                    previewImg.src = this.src;
+                    previewImg.alt = this.alt || '预览图片';
+                    previewImg.style.maxWidth = '100%';
+                    previewImg.style.maxHeight = '80vh';
+                    previewImg.style.objectFit = 'contain';
+                    
+                    // 创建关闭按钮
+                    const closeBtn = document.createElement('button');
+                    closeBtn.className = 'close-preview';
+                    closeBtn.innerHTML = '&times;';
+                    closeBtn.style.position = 'absolute';
+                    closeBtn.style.top = '-40px';
+                    closeBtn.style.right = '10px';
+                    closeBtn.style.background = 'none';
+                    closeBtn.style.border = 'none';
+                    closeBtn.style.color = 'white';
+                    closeBtn.style.fontSize = '36px';
+                    closeBtn.style.cursor = 'pointer';
+                    closeBtn.style.transition = 'all 0.3s ease';
+                    
+                    // 组装元素
+                    content.appendChild(previewImg);
+                    content.appendChild(closeBtn);
+                    overlay.appendChild(content);
+                    document.body.appendChild(overlay);
+                    
+                    // 阻止事件冒泡
+                    content.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                    });
+                    
+                    // 关闭预览
+                    closeBtn.addEventListener('click', function() {
+                        overlay.style.animation = 'fadeOut 0.3s ease';
+                        setTimeout(() => {
+                            overlay.remove();
+                        }, 300);
+                    });
+                    
+                    // 点击空白处关闭
+                    overlay.addEventListener('click', function() {
+                        closeBtn.click();
+                    });
+                    
+                    // ESC键关闭
+                    document.addEventListener('keydown', function handleEsc(e) {
+                        if (e.key === 'Escape') {
+                            closeBtn.click();
+                            document.removeEventListener('keydown', handleEsc);
+                        }
+                    });
+                });
+            });
+        }
+        
+        // 平滑滚动
+        function initSmoothScroll() {
+            // 为所有锚点链接添加平滑滚动
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80, // 偏移量，避免被头部遮挡
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // 回到顶部按钮
+            const backToTop = document.createElement('button');
+            backToTop.textContent = '↑';
+            backToTop.style.position = 'fixed';
+            backToTop.style.bottom = '30px';
+            backToTop.style.right = '30px';
+            backToTop.style.width = '50px';
+            backToTop.style.height = '50px';
+            backToTop.style.borderRadius = '50%';
+            backToTop.style.background = '#1e88e5';
+            backToTop.style.color = 'white';
+            backToTop.style.border = 'none';
+            backToTop.style.fontSize = '24px';
+            backToTop.style.cursor = 'pointer';
+            backToTop.style.display = 'none';
+            backToTop.style.zIndex = '999';
+            backToTop.style.transition = 'all 0.3s ease';
+            
+            backToTop.addEventListener('click', function() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+            
+            // 监听滚动显示/隐藏回到顶部按钮
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 300) {
+                    backToTop.style.display = 'block';
+                } else {
+                    backToTop.style.display = 'none';
+                }
+            });
+            
+            document.body.appendChild(backToTop);
+        }
+        
+        // 响应式内容调整
+        function initResponsiveAdjustments() {
+            const adjustContent = () => {
+                const contentWidth = document.querySelector('.post-detail-content')?.offsetWidth;
+                if (contentWidth) {
+                    // 调整表格使其适应容器宽度
+                    document.querySelectorAll('.post-detail-content table').forEach(table => {
+                        table.style.maxWidth = '100%';
+                        table.style.overflowX = 'auto';
+                    });
+                    
+                    // 调整视频尺寸
+                    document.querySelectorAll('.post-detail-content video').forEach(video => {
+                        video.style.maxWidth = '100%';
+                        video.style.height = 'auto';
+                    });
+                }
+            };
+            
+            // 初始调整
+            adjustContent();
+            
+            // 窗口调整时重新计算
+            window.addEventListener('resize', adjustContent);
+        }
+        
+        // 增强媒体元素体验
+        function enhanceMediaElements() {
+            // 为视频和音频元素添加控件
+            document.querySelectorAll('video, audio').forEach(media => {
+                if (!media.hasAttribute('controls')) {
+                    media.setAttribute('controls', '');
+                }
+                media.style.maxWidth = '100%';
+                media.style.margin = '15px 0';
+            });
+            
+            // 处理图片懒加载（如果有）
+            if ('loading' in HTMLImageElement.prototype) {
+                document.querySelectorAll('img[loading="lazy"]').forEach(img => {
+                    img.addEventListener('load', function() {
+                        this.classList.add('loaded');
+                    });
+                });
+            }
+        }
+    </script>
+</body>
+</html>
