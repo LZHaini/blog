@@ -590,18 +590,16 @@ node bba.js
 ## 效果图片
 
 前端
-
-![image-20251213200457550](C:\Users\Suykm\Desktop\bba\b\image-20251213200457550.png)
-
-![image-20251213200559589](C:\Users\Suykm\Desktop\bba\b\image-20251213200559589.png)
-
-![image-20251213200633364](C:\Users\Suykm\Desktop\bba\b\image-20251213200633364.png)
+<img width="2549" height="1352" alt="image-20251213200457550" src="https://github.com/user-attachments/assets/b4296f31-998e-4613-9e0f-33a86f2139d1" />
+<img width="2553" height="1329" alt="image-20251213200633364" src="https://github.com/user-attachments/assets/0b48541f-d71e-4794-8b0c-603ccc6a3c51" />
+<img width="2549" height="1352" alt="image-20251213200559589" src="https://github.com/user-attachments/assets/6fb068af-5a4a-4af0-9735-3467cc1b80d0" />
 
 后端
+<img width="2549" height="1352" alt="image-20251213200352909" src="https://github.com/user-attachments/assets/48c24565-8328-4b37-ba16-fd903de9a291" />
+<img width="2549" height="1352" alt="image-20251213200437471" src="https://github.com/user-attachments/assets/11c4776b-dcf6-48b3-a061-d671a11d422c" />
 
-![image-20251213200352909](C:\Users\Suykm\Desktop\bba\b\image-20251213200352909.png)
 
-## ![image-20251213200437471](C:\Users\Suykm\Desktop\bba\b\image-20251213200437471.png)更新日志
+##更新日志
 
 - v1.0.0: 初始版本，实现基本博客功能和管理后台
 
