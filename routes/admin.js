@@ -11,7 +11,7 @@ const Log = require('../models/Log');
 
 // 管理后台登录凭证（实际应用中应该从数据库或环境变量读取）
 const ADMIN_USERNAME = 'admin';
-const ADMIN_PASSWORD = '2WS##20#1020#25##X4581#'; // 实际应用中应该存储加密后的密码
+const ADMIN_PASSWORD = '123'; // 实际应用中应该存储加密后的密码
 
 // express-session已经处理了会话管理，不需要自定义会话系统
 
